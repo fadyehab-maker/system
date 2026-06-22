@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة متجر الأحذية الاحترافي - متعدد الفروع</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0f172a; color: #f8fafc; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <div class="w-64 bg-slate-900 border-l border-slate-800 flex flex-col justify-between">
+        <div>
+            <div class="p-6 text-2xl font-bold text-blue-500 border-b border-slate-800 flex items-center gap-3">
+                <i class="fa-solid fa-shoe-prints"></i> SHOE ERP PRO
+            </div>
+            <nav class="p-4 space-y-2">
+                <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg bg-blue-600 text-white font-medium transition-all text-right">
+                    <i class="fa-solid fa-chart-pie"></i> لوحة التحكم
+                </button>
+                <button onclick="switchTab('pos')" id="btn-pos" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white font-medium transition-all text-right">
+                    <i class="fa-solid fa-cash-register"></i> شاشة الكاشير POS
+                </button>
+                <button onclick="switchTab('inventory')" id="btn-inventory" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white font-medium transition-all text-right">
+                    <i class="fa-solid fa-warehouse"></i> إدارة الجرد والمخازن
+                </button>
+            </nav>
+        </div>
+        <div class="p-4 border-t border-slate-800 text-xs text-slate-500 text-center font-mono">
+            Created by Eng: Fadi Ehab © 2026
+        </div>
+    </div>
+
+    <div class="flex-1 flex flex-col overflow-y-auto bg-slate-950">
+        
+        <header class="bg-slate-900 border-b border-slate-800 px-8 py-4 flex justify-between items-center sticky top-0 z-50">
+            <div class="flex items-center gap-4">
+                <label class="text-slate-400 font-medium">الفرع الحالي النشط:</label>
+                <select id="globalBranchSelect" onchange="onBranchChange()" class="bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white font-bold focus:outline-none focus:border-blue-500">
+                </select>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="bg-green-500/10 text-green-400 px-3 py-1 rounded-full text-xs font-bold border border-green-500/20 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> السيرفر متصل وحي
+                </span>
+            </div>
+        </header>
+
+        <main class="p-8 flex-1">
+            
+            <div id="tab-dashboard" class="tab-content space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex items-center justify-between shadow-xl">
+                        <div>
+                            <p class="text-slate-400 text-sm font-medium">مبيعات اليوم بالفروع</p>
+                            <h3 class="text-3xl font-black mt-1 text-white">14,250 ج.م</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-500/10 text-blue-500 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-wallet"></i></div>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex items-center justify-between shadow-xl">
+                        <div>
+                            <p class="text-slate-400 text-sm font-medium">إجمالي قطع الفرع الحالي</p>
+                            <h3 class="text-3xl font-black mt-1 text-white" id="dashTotalQty">0 قطعة</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-green-500/10 text-green-500 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-boxes-stacked"></i></div>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex items-center justify-between shadow-xl">
+                        <div>
+                            <p class="text-slate-400 text-sm font-medium">حالة ربط السيستم</p>
+                            <h3 class="text-3xl font-bold mt-1 text-emerald-400">نشط ومتزامن</h3>
+                        </div>
+                        <div class="w-12 h-12 bg-emerald-500/10 text-emerald-500 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-circle-check"></i></div>
+                    </div>
+                </div>
+                
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                    <h2 class="text-xl font-bold mb-4 text-blue-400 flex items-center gap-2"><i class="fa-solid fa-eye"></i> جرد مخزن الفرع المختار حالياً</h2>
+                    <div class="overflow-x-auto" id="dashTableContainer">
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-pos" class="tab-content hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-6 shadow-xl flex flex-col justify-between min-h-[500px]">
+                    <div class="space-y-6">
+                        <h2 class="text-xl font-bold text-blue-400 flex items-center gap-2"><i class="fa-solid fa-cart-shopping"></i> كاشير بيع الفواتير الفوري</h2>
+                        <div class="relative">
+                            <i class="fa-solid fa-barcode absolute right-4 top-4 text-slate-500 text-lg"></i>
+                            <input type="text" id="posBarcode" placeholder="اضغط هنا واسحب بالباركود بالـ Scanner..." onkeypress="handleBarcodeScan(event)" class="w-full bg-slate-950 border border-slate-800 rounded-xl pr-12 pl-4 py-3.5 text-white placeholder-slate-600 focus:outline-none focus:border-blue-500 font-bold text-lg">
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right">
+                                <thead>
+                                    <tr class="text-slate-400 border-b border-slate-800 text-sm">
+                                        <th class="pb-3">اسم المنتج</th>
+                                        <th class="pb-3 text-center">الون/المقاس</th>
+                                        <th class="pb-3 text-center">الكمية المطلوبة</th>
+                                        <th class="pb-3 text-center">سعر القطعة</th>
+                                        <th class="pb-3 text-center">الإجمالي</th>
+                                        <th class="pb-3 text-center">حذف</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cartTableBody" class="divide-y divide-slate-800/60 text-slate-300">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex flex-col justify-between space-y-6 shadow-xl">
+                    <div>
+                        <h2 class="text-xl font-bold text-amber-400 mb-6 flex items-center gap-2"><i class="fa-solid fa-file-invoice-dollar"></i> الحساب النهائي والدفع</h2>
+                        <div class="space-y-4 border-b border-slate-800 pb-4">
+                            <div class="flex justify-between text-slate-400"><span>المجموع الفرعي:</span><span id="posSubTotal" class="text-white font-bold text-lg">0.00 ج.م</span></div>
+                            <div class="flex justify-between items-center text-slate-400">
+                                <span>عمل خصم (ج.م):</span>
+                                <input type="number" id="posDiscount" value="0" oninput="calculateCartTotals()" class="w-24 bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-white text-center font-bold focus:outline-none focus:border-amber-500">
+                            </div>
+                        </div>
+                        <div class="flex justify-between text-2xl font-black pt-4 text-white"><span>صافي المطلوب:</span><span id="posFinalTotal" class="text-green-400">0.00 ج.م</span></div>
+                    </div>
+                    <button onclick="checkoutCart()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl text-lg shadow-lg shadow-green-900/20 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-receipt"></i> إصدار الفاتورة وتحديث المخازن 🧾
+                    </button>
+                </div>
+            </div>
+
+            <div id="tab-inventory" class="tab-content hidden space-y-6">
+                <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4 shadow-xl">
+                    <h2 class="text-xl font-bold text-emerald-400 flex items-center gap-2"><i class="fa-solid fa-plus"></i> إضافة حذاء وتوزيع مصفوفة على الفرع الحالي</h2>
+                    <div class="grid grid-cols-1 gap-4">
+                        <input type="text" id="prodName" placeholder="اسم الموديل الرئيسي للـ حذاء (مثال: Nike Air Force 1)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 font-medium">
+                    </div>
+                    
+                    <div id="variantsContainer" class="space-y-3">
+                        <div class="variant-row grid grid-cols-5 gap-3 bg-slate-950 p-4 rounded-xl border border-slate-800/80">
+                            <input type="text" placeholder="اللون" class="v-color bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-center text-white focus:outline-none focus:border-blue-500">
+                            <input type="text" placeholder="المقاس" class="v-size bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-center text-white focus:outline-none focus:border-blue-500">
+                            <input type="number" placeholder="الكمية" class="v-qty bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-center text-white focus:outline-none focus:border-blue-500">
+                            <input type="number" placeholder="السعر" class="v-price bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-center text-white focus:outline-none focus:border-blue-500">
+                            <input type="text" placeholder="الباركود" class="v-barcode bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-center text-white focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-3 pt-2">
+                        <button onclick="addVariantRow()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm px-4 py-2.5 rounded-lg font-medium transition-all">+ إضافة سطر مصفوفة آخر</button>
+                        <button onclick="submitProduct()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-lg transition-all shadow-lg shadow-emerald-900/20">حفظ وتغذية المخزن بالفروع 💾</button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        let cart = [];
+
+        window.onload = async function() {
+            try {
+                await loadBranches();
+                onBranchChange();
+            } catch(err) {
+                console.error(err);
+            }
+        };
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('text-slate-400', 'hover:bg-slate-800');
+            });
+            document.getElementById('btn-' + tabId).classList.add('bg-blue-600', 'text-white');
+            document.getElementById('btn-' + tabId).classList.remove('text-slate-400');
+        }
+
+        async function loadBranches() {
+            try {
+                const response = await fetch('http://localhost:3000/api/branches');
+                const branches = await response.json();
+                const select = document.getElementById('globalBranchSelect');
+                select.innerHTML = '';
+                branches.forEach(b => {
+                    select.innerHTML += `<option value="${b.BranchID}">${b.BranchName}</option>`;
+                });
+            } catch(e) {
+                console.error("خطأ في تحميل الفروع:", e);
+            }
+        }
+
+        function onBranchChange() {
+            loadInventoryTable();
+            cart = [];
+            renderCart();
+        }
+
+        async function loadInventoryTable() {
+            try {
+                const branchId = document.getElementById('globalBranchSelect').value;
+                if(!branchId) return;
+                const response = await fetch(`http://localhost:3000/api/inventory/${branchId}`);
+                const data = await response.json();
+                
+                let totalQty = 0;
+                let tableHTML = `
+                    <table class="w-full text-right text-sm">
+                        <thead>
+                            <tr class="text-slate-400 border-b border-slate-800"><th class="pb-3">اسم الصنف الحذاء</th><th class="pb-3">اللون</th><th class="pb-3">المقاس</th><th class="pb-3 text-center">الكمية المتاحة</th><th class="pb-3">سعر البيع</th><th class="pb-3">رقم الباركود</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800 text-slate-300">`;
+
+                data.forEach(item => {
+                    totalQty += item.Qty;
+                    let qtyColor = item.Qty < 5 ? 'text-red-400 font-black' : 'text-slate-300 font-bold';
+                    let qtyBadge = item.Qty < 5 ? '<span class="text-[10px] bg-red-500/10 text-red-400 px-1.5 py-0.5 rounded border border-red-500/20 mr-2">خطر النفاذ</span>' : '';
+
+                    tableHTML += `<tr class="hover:bg-slate-800/30 transition-all"><td class="py-4 font-semibold text-white">${item.ProductName}</td><td>${item.Color}</td><td>${item.Size}</td><td class="text-center">${qtyBadge} <span class="${qtyColor}">${item.Qty}</span></td><td class="font-bold text-blue-400">${item.Price} ج.م</td><td class="font-mono text-xs text-slate-500">${item.Barcode}</td></tr>`;
+                });
+
+                tableHTML += `</tbody></table>`;
+                document.getElementById('dashTableContainer').innerHTML = tableHTML;
+                document.getElementById('dashTotalQty').innerText = totalQty + ' قطعة';
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        async function handleBarcodeScan(event) {
+            if (event.key === 'Enter') {
+                try {
+                    const barcode = document.getElementById('posBarcode').value.trim();
+                    const branchId = document.getElementById('globalBranchSelect').value;
+                    if(!barcode) return;
+
+                    const response = await fetch(`http://localhost:3000/api/pos/scan/${branchId}/${barcode}`);
+                    if(response.ok) {
+                        const item = await response.json();
+                        
+                        let existing = cart.find(c => c.variantId === item.VariantID);
+                        if(existing) {
+                            if(existing.qty >= item.Qty) { alert('⚠️ عذراً، الكمية المطلوبة غير متوفرة في مخزن هذا الفرع!'); return; }
+                            existing.qty++;
+                        } else {
+                            if(item.Qty <= 0) { alert('⚠️ هذا الصنف رصيده الحالي (صفر) في هذا الفرع!'); return; }
+                            cart.push({ variantId: item.VariantID, name: item.ProductName, color: item.Color, size: item.Size, price: item.Price, qty: 1 });
+                        }
+                        renderCart();
+                    } else {
+                        alert('❌ الباركود غير مسجل أو لا يوجد رصيد له في هذا الفرع!');
+                    }
+                } catch(e) {
+                    alert('خطأ في الاتصال بالسيرفر أثناء قراءة الباركود');
+                }
+                document.getElementById('posBarcode').value = '';
+            }
+        }
+
+        function renderCart() {
+            const tbody = document.getElementById('cartTableBody');
+            tbody.innerHTML = '';
+            if(cart.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-600 font-medium">السلة فارغة، قم بتمرير الباركود بالماسح الضوئي...</td></tr>`;
+                calculateCartTotals();
+                return;
+            }
+            cart.forEach((item, index) => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-800/20 transition-all">
+                        <td class="py-4 font-bold text-white">${item.name}</td>
+                        <td class="text-center text-slate-400">${item.color} / مـقاس ${item.size}</td>
+                        <td class="text-center font-bold text-blue-500 text-lg">${item.qty}</td>
+                        <td class="text-center font-semibold">${item.price} ج.م</td>
+                        <td class="text-center text-green-400 font-bold">${item.qty * item.price} ج.م</td>
+                        <td class="text-center"><button onclick="removeItem(${index})" class="text-red-500 hover:text-red-400 transition-all"><i class="fa-solid fa-trash-can"></i></button></td>
+                    </tr>`;
+            });
+            calculateCartTotals();
+        }
+
+        function removeItem(index) { cart.splice(index, 1); renderCart(); }
+
+        function calculateCartTotals() {
+            let subtotal = 0;
+            cart.forEach(i => subtotal += (i.qty * i.price));
+            let discount = parseFloat(document.getElementById('posDiscount').value) || 0;
+            let final = subtotal - discount;
+
+            document.getElementById('posSubTotal').innerText = subtotal.toFixed(2) + ' ج.م';
+            document.getElementById('posFinalTotal').innerText = final.toFixed(2) + ' ج.م';
+        }
+
+        async function checkoutCart() {
+            if(cart.length === 0) { alert('السلة فارغة تماماً!'); return; }
+            try {
+                const branchId = document.getElementById('globalBranchSelect').value;
+                let subtotal = 0; cart.forEach(i => subtotal += (i.qty * i.price));
+                let discount = parseFloat(document.getElementById('posDiscount').value) || 0;
+                let final = subtotal - discount;
+
+                const response = await fetch('http://localhost:3000/api/pos/checkout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ branchId, totalAmount: subtotal, discount, finalAmount: final, items: cart })
+                });
+
+                if(response.ok) {
+                    alert('🧾 تم البيع وإصدار الفاتورة بنجاح!');
+                    cart = [];
+                    renderCart();
+                    loadInventoryTable();
+                } else { alert('خطأ في إتمام الفاتورة!'); }
+            } catch(e) {
+                alert('فشل الاتصال بالسيرفر لإتمام الفاتورة');
+            }
+        }
+
+        function addVariantRow() {
+            const container = document.getElementById('variantsContainer');
+            const div = document.createElement('div');
+            div.className = 'variant-row grid grid-cols-5 gap-3 bg-slate-950 p-4 rounded-xl border border-slate-800/80';
+            div.innerHTML = `
+                <input type="text" placeholder="اللون" class="v-color bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-center text-white focus:outline-none focus:border-blue-500">
+                <input type="text" placeholder="المقاس" class="v-size bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-center text-white focus:outline-none focus:border-blue-500">
+                <input type="number" placeholder="الكمية" class="v-qty bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-center text-white focus:outline-none focus:border-blue-500">
+                <input type="number" placeholder="السعر" class="v-price bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-center text-white focus:outline-none focus:border-blue-500">
+                <input type="text" placeholder="الباركود" class="v-barcode bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-center text-white focus:outline-none focus:border-blue-500">`;
+            container.appendChild(div);
+        }
+
+        async function submitProduct() {
+            try {
+                const productName = document.getElementById('prodName').value.trim();
+                const branchId = document.getElementById('globalBranchSelect').value;
+                const colorInputs = document.querySelectorAll('.v-color');
+                const sizeInputs = document.querySelectorAll('.v-size');
+                const qtyInputs = document.querySelectorAll('.v-qty');
+                const priceInputs = document.querySelectorAll('.v-price');
+                const barcodeInputs = document.querySelectorAll('.v-barcode');
+
+                if(!productName) { alert('الرجاء إدخال اسم الموديل الرئيسي!'); return; }
+                if(!branchId) { alert('الرجاء اختيار فرع نشط أولاً!'); return; }
+
+                let variants = [];
+                for(let i=0; i<colorInputs.length; i++) {
+                    if(colorInputs[i].value.trim()) {
+                        variants.push({
+                            color: colorInputs[i].value.trim(),
+                            size: sizeInputs[i].value.trim(),
+                            qty: parseInt(qtyInputs[i].value) || 0,
+                            price: parseFloat(priceInputs[i].value) || 0,
+                            barcode: barcodeInputs[i].value.trim()
+                        });
+                    }
+                }
+
+                if(variants.length === 0) { alert('برجاء إدخال تفاصيل مصفوفة واحدة على الأقل (اللون والمقاس)!'); return; }
+
+                const response = await fetch('http://localhost:3000/api/products/add-matrix', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ productName, branchId, variants })
+                });
+                
+                if(response.ok) {
+                    alert('🚀 مبروك هندسة! تم حفظ الصنف وتغذية جرد الفرع الحالي بنجاح!');
+                    document.getElementById('prodName').value = '';
+                    document.getElementById('variantsContainer').innerHTML = `
+                        <div class="variant-row grid grid-cols-5 gap-3 bg-slate-950 p-4 rounded-xl border border-slate-800/80">
+                            <input type="text" placeholder="اللون" class="v-color bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-center text-white">
+                            <input type="text" placeholder="المقاس" class="v-size bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-center text-white">
+                            <input type="number" placeholder="الكمية" class="v-qty bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-center text-white">
+                            <input type="number" placeholder="السعر" class="v-price bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-center text-white">
+                            <input type="text" placeholder="الباركود" class="v-barcode bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-center text-white">
+                        </div>`;
+                    loadInventoryTable();
+                } else { 
+                    const errData = await response.json();
+                    alert('🚨 الخطأ من الداتابيز: ' + (errData.error || 'فشل الإدخال')); 
+                }
+            } catch (err) {
+                alert('🚨 مشكلة في الاتصال: السيرفر مقفول أو عنوان الـ URL غلط!');
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>
